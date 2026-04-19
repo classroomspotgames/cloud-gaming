@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mobs Cloud Gaming</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    background: #000;
+    color: #fff;
+    font-family: Arial, Helvetica, sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+}
+
+.snow {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.snowflake {
+    position: absolute;
+    top: -10px;
+    background: #fff;
+    border-radius: 50%;
+    opacity: 0.8;
+    animation: fall linear infinite;
+}
+
+@keyframes fall {
+    to { transform: translateY(110vh); }
+}
+
+.wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 1920px;
+    margin: 0 auto;
+    padding: 30px 15px;
+}
+
+h1 {
+    text-align: center;
+    font-size: 3rem;
+    margin-bottom: 25px;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    font-weight: 900;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(11, 1fr);
+    gap: 12px;
+}
+
+.card {
+    background: #0a0a0a;
+    border: 1px solid #222;
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.card:hover {
+    transform: scale(1.08);
+    border-color: #555;
+    box-shadow: 0 0 15px rgba(255,255,255,0.1);
+}
+
+.card img {
+    width: 100%;
+    height: 90px;
+    object-fit: cover;
+    display: block;
+    border-bottom: 1px solid #222;
+}
+
+.card span {
+    display: block;
+    padding: 6px 4px;
+    font-size: 0.7rem;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #ddd;
+}
+
+.player {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    z-index: 9999;
+    flex-direction: column;
+}
+
+.player.active {
+    display: flex;
+}
+
+.bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    background: #111;
+    border-bottom: 1px solid #333;
+}
+
+.bar h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.btns {
+    display: flex;
+    gap: 10px;
+}
+
+.btns button {
+    background: #1a1a1a;
+    color: #fff;
+    border: 1px solid #444;
+    padding: 6px 14px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    border-radius: 4px;
+}
+
+.btns button:hover {
+    background: #333;
+}
+
+.view {
+    flex: 1;
+    position: relative;
+}
+
+.view iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+</style>
+</head>
+<body>
+
+<div class="snow" id="snow"></div>
+
+<div class="wrap">
+    <h1>Mobs Cloud Gaming</h1>
+    <div class="grid" id="grid"></div>
+</div>
+
+<div class="player" id="player">
+    <div class="bar">
+        <h2 id="gtitle">Game</h2>
+        <div class="btns">
+            <button onclick="fs()">Fullscreen</button>
+            <button onclick="closeg()">Close</button>
+        </div>
+    </div>
+    <div class="view" id="view"></div>
+</div>
+
+<script>
+var games = [
+    {n:"Roblox",i:"https://economics-3604800680409963624.b-cdn.net/assets/roblox.png",u:"https://mathistufflikeme.b-cdn.net/scramjet/https%3A%2F%2F149.ip.nowgg.fun%2Fapps%2Fa%2F19900%2Fb.html"},
+    {n:"Fortnite",i:"https://economics-3604800680409963624.b-cdn.net/assets/fortnite.jpeg",u:"https://mathistufflikeme.b-cdn.net/scramjet/https%3A%2F%2F149.ip.nowgg.fun%2Fapps%2Faptoide%2F5874%2Faptoide.html"},
+    {n:"Call of Duty",i:"https://economics-3604800680409963624.b-cdn.net/assets/cod.jpg",u:"https://mathistufflikeme.b-cdn.net/scramjet/https%3A%2F%2Fnowgg.fun%2Fapps%2Fa%2F10008%2Fb.html"},
+    {n:"Stumble Guys",i:"https://economics-3604800680409963624.b-cdn.net/assets/stumbleguys.jpg",u:"https://mathistufflikeme.b-cdn.net/scramjet/https%3A%2F%2Fnowgg.fun%2Fapps%2Fa%2F10011%2Fb.html"},
+    {n:"Cookie Run",i:"https://economics-3604800680409963624.b-cdn.net/assets/crk.jpeg",u:"https://mathistufflikeme.b-cdn.net/scramjet/https%3A%2F%2Fnowgg.fun%2Fapps%2Fa%2F10019%2Fb.html"},
+    {n:"Android",i:"https://th.bing.com/th/id/OIP.tRsjKSrCk7vcVAXaTeHJywHaHk?w=171&h=180&c=7&r=0&o=7&pid=1.7&rm=3",u:"https://mathistufflikeme.b-cdn.net/scramjet/https%3A%2F%2F149.ip.nowgg.fun%2Fapps%2Faptoide%2F5874%2Faptoide.html"},
+    {n:"Who's Your Daddy",i:"https://economics-3604800680409963624.b-cdn.net/assets/wyd.jpg",u:"https://truffled737.b-cdn.net/games/whoseyourdaddy/index.html"},
+    {n:"GTA 3",i:"https://truffled737.b-cdn.net/png/games/gta3.webp",u:"https://truffled737.b-cdn.net/games/gta3/index.html"},
+    {n:"GTA San",i:"https://truffled737.b-cdn.net/png/games/gtasan.webp",u:"https://truffled737.b-cdn.net/games/gtasan/index.html"},
+    {n:"Mario Kart 7",i:"https://truffled737.b-cdn.net/png/games/mk7.webp",u:"https://truffled737.b-cdn.net/games/mk7/index.html"},
+    {n:"Geometry Dash",i:"https://truffled737.b-cdn.net/png/games/gd.webp",u:"Geometry Dash (1).html"},
+    {n:"Minecraft",i:"https://truffled737.b-cdn.net/games/eglar/wurst.webp",u:"https://truffled737.b-cdn.net/games/eglar/clwurst.html"},
+    {n:"Capuchin",i:"https://truffled737.b-cdn.net/png/games/capuchin.webp",u:"https://truffled737.b-cdn.net/games/CapuchinBog/index.html"}
+];
+
+var grid = document.getElementById("grid");
+var player = document.getElementById("player");
+var view = document.getElementById("view");
+var gtitle = document.getElementById("gtitle");
+
+for (var x = 0; x < games.length; x++) {
+    var g = games[x];
+    var d = document.createElement("div");
+    d.className = "card";
+    d.innerHTML = '<img src="' + g.i + '" loading="lazy"><span>' + g.n + '</span>';
+    d.onclick = (function(name,url){
+        return function(){ openg(name,url); };
+    })(g.n,g.u);
+    grid.appendChild(d);
+}
+
+function openg(name,url) {
+    gtitle.textContent = name;
+    view.innerHTML = '<iframe src="' + url + '" allowfullscreen></iframe>';
+    player.classList.add("active");
+    document.body.style.overflow = "hidden";
+}
+
+function closeg() {
+    player.classList.remove("active");
+    view.innerHTML = "";
+    document.body.style.overflow = "";
+}
+
+function fs() {
+    if (!document.fullscreenElement) {
+        player.requestFullscreen();
+    } else {
+        document.exitFullscreen();
+    }
+}
+
+document.addEventListener("keydown",function(e){
+    if (e.key == "Escape" && player.classList.contains("active")) {
+        closeg();
+    }
+});
+
+var snow = document.getElementById("snow");
+for (var i = 0; i < 80; i++) {
+    var f = document.createElement("div");
+    f.className = "snowflake";
+    var s = Math.random() * 3 + 2;
+    f.style.width = s + "px";
+    f.style.height = s + "px";
+    f.style.left = Math.random() * 100 + "%";
+    f.style.animationDuration = (Math.random() * 6 + 4) + "s";
+    f.style.animationDelay = (Math.random() * 8) + "s";
+    f.style.opacity = Math.random() * 0.6 + 0.2;
+    snow.appendChild(f);
+}
+</script>
+
+</body>
+</html>
